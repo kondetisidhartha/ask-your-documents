@@ -10,14 +10,15 @@ import sys
 import time
 from pathlib import Path
 
-from app.answers.answer import write_answer
-from app.answers.llm import get_llm
+from app.answers.answer import Answer, write_answer
+from app.answers.llm import LLM, get_llm
 from app.config import get_settings
 from app.database import connect
 from app.documents.samples import SAMPLES
 from app.search.find import find_passages
 
 HERE = Path(__file__).parent
+WAIT_SECONDS, MAX_WAITS = 15, 12  # Free plans only allow a few questions per minute.
 
 
 def load(name: str) -> list[dict]:
@@ -50,14 +51,26 @@ async def measure_search() -> dict:
     return results
 
 
-async def measure_answers() -> dict:
-    llm = get_llm(get_settings())
+async def ask_patiently(question: str, passages: list[dict], llm: LLM) -> tuple[Answer, float]:
+    """Waits when the limit is reached, because that says nothing about the quality."""
+    for _ in range(MAX_WAITS):
+        started = time.monotonic()
+        answer = await write_answer(question, passages, llm)
+        if answer.status != "unavailable":
+            return answer, time.monotonic() - started
+        await asyncio.sleep(WAIT_SECONDS)
+    raise SystemExit(f"{llm.models[0]} is not available, so nothing was saved.")
+
+
+async def measure_answers(llm: LLM) -> dict:
+    model = llm.models[0]
     counts = {"answerable": 0, "correct": 0, "unanswerable": 0, "refused": 0, "wrong": 0}
-    started = time.monotonic()
+    seconds = 0.0
     for case in QUESTIONS:
         async with connect() as db:
             passages = await find_passages(db, case["document"], case["question"])
-        answer = await write_answer(case["question"], passages, llm)
+        answer, duration = await ask_patiently(case["question"], passages, llm)
+        seconds += duration
         if case["page"]:
             counts["answerable"] += 1
             is_good = answer.status == "answered" and bool(
@@ -72,16 +85,20 @@ async def measure_answers() -> dict:
             counts["refused"] += is_good
             counts["wrong"] += not is_good
         if not is_good:
-            print(f"  {answer.status}: {case['question']} -> {answer.text}", flush=True)
-    counts["seconds_per_question"] = round((time.monotonic() - started) / len(QUESTIONS), 1)
-    print(counts)
-    return counts | {"model": llm.models[0]}
+            print(f"  {model} {answer.status}: {case['question']} -> {answer.text}", flush=True)
+    counts["seconds_per_question"] = round(seconds / len(QUESTIONS), 1)
+    print(model, counts, flush=True)
+    return counts | {"model": model}
 
 
 async def main() -> None:
     results = {"search": await measure_search()}
     if "--search" not in sys.argv:
-        results["answers"] = await measure_answers()
+        llm = get_llm(get_settings())
+        # Each model has its own limit, so they can be measured at the same time.
+        results["answers"] = await asyncio.gather(
+            *(measure_answers(LLM(llm.client, [model])) for model in llm.models)
+        )
         target = HERE.parent / "app" / "static" / "results.json"
         target.write_text(json.dumps(results, indent=2) + "\n")
 

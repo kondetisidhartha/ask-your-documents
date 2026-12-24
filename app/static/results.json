@@ -31,13 +31,24 @@
       }
     }
   },
-  "answers": {
-    "answerable": 40,
-    "correct": 30,
-    "unanswerable": 8,
-    "refused": 6,
-    "wrong": 4,
-    "seconds_per_question": 3.1,
-    "model": "llama3.2:3b"
-  }
+  "answers": [
+    {
+      "answerable": 40,
+      "correct": 39,
+      "unanswerable": 8,
+      "refused": 8,
+      "wrong": 0,
+      "seconds_per_question": 0.5,
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "answerable": 40,
+      "correct": 39,
+      "unanswerable": 8,
+      "refused": 8,
+      "wrong": 0,
+      "seconds_per_question": 0.5,
+      "model": "openai/gpt-oss-20b"
+    }
+  ]
 }

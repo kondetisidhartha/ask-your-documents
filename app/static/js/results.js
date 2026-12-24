@@ -32,9 +32,13 @@ const response = await fetch("/static/results.json").catch(() => null);
 if (response?.ok) {
   const { search, answers } = await response.json();
   document.getElementById("search-results").append(makeTable(search));
-  document.getElementById("answer-results").textContent =
-    `Answers with ${answers.model}: ${answers.correct} of ${answers.answerable} correct. ` +
-    `When the document has no answer, it said so in ${answers.refused} of ${answers.unanswerable} cases. ` +
-    `Wrong answers that were shown: ${answers.wrong}.`;
+  for (const result of answers) {
+    const item = document.createElement("li");
+    item.textContent =
+      `${result.model}: ${result.correct} of ${result.answerable} answers correct. ` +
+      `When the document has no answer, it said so in ${result.refused} of ${result.unanswerable} cases. ` +
+      `Wrong answers that were shown: ${result.wrong}.`;
+    document.getElementById("answer-results").append(item);
+  }
   document.getElementById("results").hidden = false;
 }

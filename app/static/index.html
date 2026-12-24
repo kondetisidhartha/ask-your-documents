@@ -94,7 +94,7 @@
             to choose the settings, so other documents can give worse results.
           </p>
           <div id="search-results"></div>
-          <p id="answer-results"></p>
+          <ul id="answer-results"></ul>
         </details>
         <details>
           <summary>The key code</summary>
@@ -118,7 +118,7 @@ return sorted(points, key=lambda passage: -points[passage])</code></pre>
             <li><strong>But keywords are still useful.</strong> Meaning search missed exact terms such as product names. With a small weight for keywords, the right page is among the five results for all 56 searches, instead of 53.</li>
             <li><strong>My test questions leaked into the prompt.</strong> I had used two words from the test as examples in the instructions. That makes a score look better than it is, so I replaced them and measured again.</li>
             <li><strong>The model mixed up two kinds of numbers.</strong> I had shown it the page numbers next to the passage numbers, and it sometimes named the page as its source. The check stopped these answers. Removing the page numbers from the prompt solved it.</li>
-            <li><strong>Small models are too careful or careless.</strong> The 3B model that I use on my laptop often says that there is no answer, although it is in front of it. The website uses a larger model.</li>
+            <li><strong>Small models are too careful or careless.</strong> The 3B model that I use on my laptop answered 30 of 40 test questions correctly and showed 4 wrong answers. The larger models on the website answered 39 of 40 and showed no wrong ones. The code and the search are the same.</li>
           </ul>
         </details>
         <details>

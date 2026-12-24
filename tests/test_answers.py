@@ -23,6 +23,13 @@ def test_a_supported_answer_is_accepted():
     assert check_answer("Yes, 5 friends can start at 9:30 [2].", "Can 5 friends?", PASSAGES) == [2]
 
 
+def test_a_number_can_be_a_word_in_the_document():
+    passages = [{"page": 8, "text": "Place a bowl for at least one litre under the spout."}]
+    assert check_answer("Use a bowl of 1 litre [1].", "?", passages) == [1]
+    with pytest.raises(UnsupportedAnswerError, match="number 2"):
+        check_answer("Use a bowl of 2 litres [1].", "?", passages)
+
+
 @pytest.mark.parametrize(
     ("answer", "problem"),
     [

@@ -1,0 +1,54 @@
+{
+  "search": {
+    "questions": {
+      "total": 40,
+      "words": {
+        "first": 21,
+        "found": 30
+      },
+      "meaning": {
+        "first": 31,
+        "found": 39
+      },
+      "both": {
+        "first": 29,
+        "found": 40
+      }
+    },
+    "terms": {
+      "total": 16,
+      "words": {
+        "first": 15,
+        "found": 16
+      },
+      "meaning": {
+        "first": 9,
+        "found": 14
+      },
+      "both": {
+        "first": 13,
+        "found": 16
+      }
+    }
+  },
+  "answers": [
+    {
+      "answerable": 40,
+      "correct": 39,
+      "unanswerable": 8,
+      "refused": 8,
+      "wrong": 0,
+      "seconds_per_question": 0.5,
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "answerable": 40,
+      "correct": 39,
+      "unanswerable": 8,
+      "refused": 8,
+      "wrong": 0,
+      "seconds_per_question": 0.5,
+      "model": "openai/gpt-oss-20b"
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "handbook": [
+    {
+      "question": "Kompass",
+      "page": 9
+    },
+    {
+      "question": "0.35 euros per kilometre",
+      "page": 6
+    },
+    {
+      "question": "social security certificate",
+      "page": 3
+    },
+    {
+      "question": "finance director approval",
+      "page": 7
+    },
+    {
+      "question": "eleven hours",
+      "page": 2
+    },
+    {
+      "question": "summer party",
+      "page": 10
+    },
+    {
+      "question": "shift plan",
+      "page": 2
+    },
+    {
+      "question": "IT hotline",
+      "page": 9
+    }
+  ],
+  "coffee-machine": [
+    {
+      "question": "MAX line",
+      "page": 3
+    },
+    {
+      "question": "1,450 watts",
+      "page": 10
+    },
+    {
+      "question": "orange ring",
+      "page": 8
+    },
+    {
+      "question": "rice drinks",
+      "page": 6
+    },
+    {
+      "question": "caramelised beans",
+      "page": 4
+    },
+    {
+      "question": "silver label",
+      "page": 1
+    },
+    {
+      "question": "test strip",
+      "page": 3
+    },
+    {
+      "question": "15 euros",
+      "page": 10
+    }
+  ]
+}

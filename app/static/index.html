@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ask Your Documents</title>
+    <meta name="description" content="Ask a question about a PDF and get an answer with a link to the exact page." />
+    <link rel="icon" href="/static/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/static/css/style.css" />
+    <script type="module" src="/static/js/main.js"></script>
+    <script type="module" src="/static/js/results.js"></script>
+  </head>
+  <body>
+    <header class="bar">
+      <div class="wrap">
+        <a href="/">Ask Your Documents</a>
+        <nav aria-label="Main">
+          <a href="#how">How it works</a>
+          <a href="https://github.com/kondetisidhartha/ask-your-documents">Code</a>
+        </nav>
+      </div>
+    </header>
+
+    <div class="band">
+      <div class="wrap">
+        <h1>Ask a PDF a question</h1>
+        <p>Every answer shows the page it comes from. If the document does not say it, you will be told.</p>
+      </div>
+    </div>
+
+    <main class="wrap">
+      <div class="app">
+        <section class="card" aria-labelledby="choose-title">
+          <h2 id="choose-title">Choose a document</h2>
+          <div id="documents" role="radiogroup" aria-labelledby="choose-title"></div>
+          <div id="drop">
+            <label for="file" class="button light">Upload a PDF</label>
+            <input id="file" type="file" accept="application/pdf,.pdf" />
+            <p>Or drop it here. Up to 4 MB and 60 pages, with English text.</p>
+          </div>
+          <p id="upload-message" class="message" role="status" hidden></p>
+          <p class="privacy">
+            Do not upload private files. Your file is deleted after 24 hours, and parts of it are sent to an
+            AI service when you ask a question.
+          </p>
+        </section>
+
+        <section class="card" aria-labelledby="ask-title">
+          <h2 id="ask-title">Ask about <span id="document-title">it</span></h2>
+          <form id="form" novalidate>
+            <label for="question" class="hidden-label">Your question</label>
+            <input id="question" type="text" maxlength="300" autocomplete="off" placeholder="Type a question" />
+            <button class="button" type="submit">Ask</button>
+          </form>
+          <div id="examples"></div>
+          <div id="result" aria-live="polite">
+            <p id="status" class="message" hidden></p>
+            <p id="answer" hidden></p>
+            <div id="used"></div>
+            <details id="other" hidden>
+              <summary>Other passages the search found</summary>
+              <div></div>
+            </details>
+          </div>
+        </section>
+      </div>
+
+      <section id="how" class="notes" aria-labelledby="how-title">
+        <h2 id="how-title">How it works</h2>
+        <p class="lead">
+          This technique is called retrieval-augmented generation, or RAG. The AI does not answer from memory.
+          The app first searches the document, and the AI may only use what the search has found.
+        </p>
+        <!-- NOTES -->
+        <details open>
+          <summary>Step by step</summary>
+          <ol>
+            <li><strong>Read.</strong> The app takes the text out of the PDF, page by page.</li>
+            <li><strong>Split.</strong> Each page becomes short passages. A passage never crosses a page, so every source has exactly one page number.</li>
+            <li><strong>Embed.</strong> A small model inside the app turns each passage into 384 numbers that stand for its meaning. PostgreSQL stores them.</li>
+            <li><strong>Search.</strong> Your question becomes numbers too. The app looks for passages with a similar meaning and for passages with the same words, and combines both lists.</li>
+            <li><strong>Answer.</strong> The language model gets the five best passages. It must name its sources, or say that the document has no answer.</li>
+            <li><strong>Check.</strong> Python checks the sources and the numbers. A wrong answer goes back to the model once. If it is still wrong, you only see the passages.</li>
+          </ol>
+        </details>
+        <details id="results" hidden>
+          <summary>How well it works</summary>
+          <p>
+            I wrote test questions for the two sample documents. Most of them use other words than the document.
+            Others are exact terms, as people type them into a search box. This is a small test, and I also used it
+            to choose the settings, so other documents can give worse results.
+          </p>
+          <div id="search-results"></div>
+          <p id="answer-results"></p>
+        </details>
+        <details>
+          <summary>The key code</summary>
+          <p><strong>app/search/find.py</strong></p>
+          <pre data-source="app/search/find.py"><code>points: dict[int, float] = {}
+for ranking, weight in rankings:
+    for place, passage in enumerate(ranking, start=1):
+        points[passage] = points.get(passage, 0) + weight / (60 + place)
+return sorted(points, key=lambda passage: -points[passage])</code></pre>
+          <p><strong>app/answers/checks.py</strong></p>
+          <pre data-source="app/answers/checks.py"><code>for number in NUMBER.findall(words):
+    if plain(number) not in known:
+        raise UnsupportedAnswerError(
+            f"The number {number} is not in the passages that you named. Do not calculate."
+        )</code></pre>
+        </details>
+        <details>
+          <summary>What I learned by measuring</summary>
+          <ul>
+            <li><strong>The popular solution was worse.</strong> Many guides mix keyword search and meaning search equally. In my test, that put the right page first for 28 of 40 questions, and meaning alone for 31.</li>
+            <li><strong>But keywords are still useful.</strong> Meaning search missed exact terms such as product names. With a small weight for keywords, the right page is among the five results for all 56 searches, instead of 53.</li>
+            <li><strong>My test questions leaked into the prompt.</strong> I had used two words from the test as examples in the instructions. That makes a score look better than it is, so I replaced them and measured again.</li>
+            <li><strong>The model mixed up two kinds of numbers.</strong> I had shown it the page numbers next to the passage numbers, and it sometimes named the page as its source. The check stopped these answers. Removing the page numbers from the prompt solved it.</li>
+            <li><strong>Small models are too careful or careless.</strong> The 3B model that I use on my laptop often says that there is no answer, although it is in front of it. The website uses a larger model.</li>
+          </ul>
+        </details>
+        <details>
+          <summary>Working within free limits</summary>
+          <ul>
+            <li><strong>Search costs nothing.</strong> The search model is part of the app. Only the final answer needs an AI service.</li>
+            <li><strong>Example questions are saved,</strong> so they work even when the daily limit is reached. Your own questions are never saved.</li>
+            <li><strong>Fair use.</strong> Each visitor has a daily limit, and all visitors together have one too. The app stores a code that changes every day, not your address.</li>
+            <li><strong>If the AI is not available,</strong> the app still shows the passages that it found.</li>
+          </ul>
+        </details>
+        <details>
+          <summary>Questions and answers</summary>
+          <dl>
+            <dt>What is RAG, and why not send the whole PDF to the model?</dt>
+            <dd>Search first, then answer with what was found. Sending everything costs more with every question, reaches the model's limits with long documents, and makes it harder to show where an answer comes from.</dd>
+            <dt>What is an embedding?</dt>
+            <dd>A list of numbers for the meaning of a text. Texts with similar meanings get similar numbers, so "annual leave" finds "paid holiday" although they share no word.</dd>
+            <dt>Why PostgreSQL and not a special vector database?</dt>
+            <dd>The documents, the search index and the limits are in one place, and deleting a document deletes everything about it. For this size, PostgreSQL compares all passages of one document exactly, in a few milliseconds. With millions of passages, I would add a vector index.</dd>
+            <dt>Can a PDF trick the model with hidden instructions?</dt>
+            <dd>It can influence the text of an answer, and no prompt prevents that completely. The damage is small here: the model has no tools, it only sees one document, and the page shows its answer as plain text.</dd>
+            <dt>What does the check not find?</dt>
+            <dd>It compares sources and numbers, not the meaning of words. An answer that turns a rule around can still pass. That is why the passage is always shown next to the answer.</dd>
+            <dt>What would you improve next?</dt>
+            <dd>Tables and scanned pages, other languages, and a second model that sorts the search results again.</dd>
+          </dl>
+        </details>
+      </section>
+    </main>
+
+    <footer class="bar"><p class="wrap">Built by Sidhartha Kondeti</p></footer>
+
+    <template id="document-template">
+      <label class="document">
+        <input type="radio" name="document" />
+        <span><strong></strong><small></small></span>
+      </label>
+    </template>
+    <template id="passage-template">
+      <article class="passage">
+        <h3></h3>
+        <p></p>
+        <a target="_blank" rel="noopener"></a>
+      </article>
+    </template>
+  </body>
+</html>

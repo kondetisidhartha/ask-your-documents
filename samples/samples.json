@@ -1,0 +1,24 @@
+[
+  {
+    "file": "handbook",
+    "title": "Employee handbook",
+    "about": "Rules of an invented logistics company",
+    "questions": [
+      "Can I work from Spain for a month?",
+      "What do I get back if I am ill on holiday?",
+      "Who has to approve a new laptop for 2,500 euros?",
+      "How much is the Christmas bonus?"
+    ]
+  },
+  {
+    "file": "coffee-machine",
+    "title": "Coffee machine manual",
+    "about": "Manual of an invented coffee machine",
+    "questions": [
+      "Why does my espresso taste sour?",
+      "What does an orange light mean?",
+      "Can I clean it with vinegar?",
+      "Does it connect to my phone?"
+    ]
+  }
+]

@@ -3,6 +3,7 @@
 import re
 
 NUMBER = re.compile(r"\d+(?:[.,:]\d+)*")
+NUMBER_WORDS = "one two three four five six seven eight nine ten eleven twelve".split()
 
 
 class UnsupportedAnswerError(Exception):
@@ -40,6 +41,9 @@ def check_answer(answer: str, question: str, passages: list[dict]) -> list[int]:
 
     evidence = question + " " + " ".join(passages[number - 1]["text"] for number in used)
     known = {plain(number) for number in NUMBER.findall(evidence)}
+    # The document may say "one litre" where the answer says "1 litre".
+    evidence_words = set(re.findall(r"[a-z]+", evidence.lower()))
+    known |= {str(n) for n, word in enumerate(NUMBER_WORDS, start=1) if word in evidence_words}
     for number in NUMBER.findall(words):
         if plain(number) not in known:
             raise UnsupportedAnswerError(

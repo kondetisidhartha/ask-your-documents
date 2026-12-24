@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Ask Your Documents</title>
+    <title>Ask Your Documents: a RAG demo</title>
     <meta name="description" content="Ask a question about a PDF and get an answer with a link to the exact page." />
     <link rel="icon" href="/static/icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/static/css/style.css" />
@@ -23,8 +23,11 @@
 
     <div class="band">
       <div class="wrap">
-        <h1>Ask a PDF a question</h1>
-        <p>Every answer shows the page it comes from. If the document does not say it, you will be told.</p>
+        <h1>Ask your PDF with RAG</h1>
+        <p>
+          RAG stands for Retrieval-Augmented Generation. The app first finds the right passages in your PDF,
+          then an AI answers from them and shows the page.
+        </p>
       </div>
     </div>
 
@@ -68,8 +71,8 @@
       <section id="how" class="notes" aria-labelledby="how-title">
         <h2 id="how-title">How it works</h2>
         <p class="lead">
-          This technique is called retrieval-augmented generation, or RAG. The AI does not answer from memory.
-          The app first searches the document, and the AI may only use what the search has found.
+          With RAG, the AI does not answer from memory. The app searches the document first, and the AI may only
+          use what the search has found.
         </p>
         <!-- NOTES -->
         <details open>

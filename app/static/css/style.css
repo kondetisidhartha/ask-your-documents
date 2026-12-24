@@ -120,6 +120,7 @@ h1 {
 }
 
 .band p {
+  max-width: 50rem;
   margin-top: 0.8rem;
   font-size: 1.2rem;
 }

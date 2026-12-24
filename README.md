@@ -1,4 +1,4 @@
-# Ask Your Documents
+# Ask Your Documents (RAG)
 
 Ask a question about a PDF and get an answer with a link to the exact page. If the document does not contain
 the answer, the app says so. This technique is called retrieval-augmented generation (RAG).
